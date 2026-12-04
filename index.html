@@ -172,7 +172,7 @@
       if (id) return { kind: 'youtube', id: id };
     }
     if (/(^|\.)tiktok\.com$/.test(host) && (m = raw.match(/\/video\/(\d+)/))) {
-      return { kind: 'tiktok', id: m[1], src: 'https://www.tiktok.com/player/v1/' + m[1] + '?autoplay=1&loop=0&rel=0&music_info=0&description=1' };
+      return { kind: 'tiktok', id: m[1], src: 'https://www.tiktok.com/player/v1/' + m[1] + '?autoplay=0&loop=0&rel=0&music_info=0&description=1' };
     }
     if (/(^|\.)instagram\.com$/.test(host) && (m = url.pathname.match(/\/(reels?|p|tv)\/([\w-]+)/))) {
       return { kind: 'instagram', src: 'https://www.instagram.com/' + (m[1] === 'p' ? 'p' : 'reel') + '/' + m[2] + '/embed/' };
@@ -180,7 +180,7 @@
     if (/(^|\.)facebook\.com$/.test(host) || host === 'fb.watch') {
       var fb = decodeURIComponent(raw).match(/(?:\/reel\/|\/videos\/|[?&]v=)(\d+)/);
       var href = fb ? 'https://www.facebook.com/reel/' + fb[1] : raw;
-      return { kind: 'facebook', id: fb && fb[1], raw: raw, src: 'https://www.facebook.com/plugins/video.php?show_text=false&autoplay=true&href=' + encodeURIComponent(href) };
+      return { kind: 'facebook', id: fb && fb[1], raw: raw, src: 'https://www.facebook.com/plugins/video.php?show_text=false&autoplay=false&href=' + encodeURIComponent(href) };
     }
     return null;
   }
@@ -244,36 +244,40 @@
     var frame = $('frame');
     frame.src = e.src;
     frame.hidden = false;
-    // Phones won't start these embeds without a tap, and they can't be started
-    // from the page. Wait for the tap before counting down.
-    if (touchScreen) {
-      waitingForTap = true;
-      $('timer').hidden = false;
-      $('timer-text').textContent = 'Tap ▶ in the video to start';
-      $('more').hidden = true;
-      $('stay').hidden = true;
-    } else {
-      startTimer(GUESS_SECONDS[e.kind]);
-    }
+    waitForTap();
+  }
+
+  // Every video waits for the viewer's own tap on ▶: a tap inside the video
+  // starts it with sound at once, so nothing has to be tapped twice.
+  function waitForTap() {
+    waitingForTap = true;
+    $('timer').hidden = false;
+    $('timer-text').textContent = 'Tap ▶ in the video to start';
+    $('more').hidden = true;
+    $('stay').hidden = true;
   }
 
   // One YouTube player is reused, so sound keeps working after the first tap.
   function playYouTube(id, i) {
     loadYouTube().then(function () {
       if (index !== i) return;
-      if (ytPlayer) { ytPlayer.loadVideoById(id); return; }
+      if (ytPlayer) { ytPlayer.cueVideoById(id); waitForTap(); return; }
       // Sandboxed, so the player's logo and title can't open the YouTube app.
       var el = document.createElement('iframe');
       el.id = 'yt';
       el.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
       el.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
       el.setAttribute('allowfullscreen', '');
-      el.src = 'https://www.youtube.com/embed/' + encodeURIComponent(id) + '?enablejsapi=1&autoplay=1&playsinline=1&rel=0&origin=' + encodeURIComponent(location.origin);
+      el.src = 'https://www.youtube.com/embed/' + encodeURIComponent(id) + '?enablejsapi=1&autoplay=0&playsinline=1&rel=0&origin=' + encodeURIComponent(location.origin);
       $('yt').replaceWith(el);
       ytPlayer = new YT.Player(el, {
         events: {
-          onReady: function (ev) { if (current && current.kind === 'youtube') ev.target.playVideo(); },
-          onStateChange: function (ev) { if (ev.data === YT.PlayerState.ENDED && current && current.kind === 'youtube') next(); },
+          onReady: function () { if (current && current.kind === 'youtube') waitForTap(); },
+          onStateChange: function (ev) {
+            if (!current || current.kind !== 'youtube') return;
+            if (ev.data === YT.PlayerState.PLAYING) { waitingForTap = false; $('timer').hidden = true; }
+            if (ev.data === YT.PlayerState.ENDED) next();
+          },
           onError: function () {
             if (!current || current.kind !== 'youtube') return;
             notice("This video can't play here", 'Its owner only allows it on YouTube.');
@@ -363,7 +367,7 @@
       // Many reels refuse to play outside Facebook (the owner turned embedding off).
       if (altStep === 0 && current.id) {
         altStep = 1;
-        $('frame').src = 'https://www.facebook.com/plugins/video.php?show_text=false&autoplay=true&href='
+        $('frame').src = 'https://www.facebook.com/plugins/video.php?show_text=false&autoplay=false&href='
           + encodeURIComponent('https://www.facebook.com/watch/?v=' + current.id);
         return;
       }
@@ -378,7 +382,7 @@
     if (current.kind !== 'tiktok') return;
     var frame = $('frame');
     frame.onload = null;
-    frame.src = 'https://www.tiktok.com/embed/v2/' + current.id + '?autoplay=1';
+    frame.src = 'https://www.tiktok.com/embed/v2/' + current.id + '?autoplay=0';
     $('alt').hidden = true;
   };
   $('more').onclick = function () { deadline += 30000; tick(); };
