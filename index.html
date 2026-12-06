@@ -17,7 +17,24 @@
     --dim: rgba(255, 255, 255, .56);
     --faint: rgba(255, 255, 255, .12);
     --accent: #f5b82e;
-    color-scheme: dark;
+    --accent-text: #f5b82e;
+    --stage: #000;
+    color-scheme: light dark;
+  }
+  /* Follow the phone's appearance. Videos keep a dark stage, like Photos and YouTube. */
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f2f2f7;
+      --bar: #fff;
+      --card: #fff;
+      --fg: #1c1c1e;
+      --dim: rgba(60, 60, 67, .68);
+      --faint: rgba(60, 60, 67, .12);
+      --accent-text: #a16207;
+    }
+    header { background: #fff; border-bottom: 1px solid var(--faint); }
+    footer { border-top: 1px solid var(--faint); }
+    #list, .promo { box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; background: var(--bg); color: var(--fg); }
@@ -34,10 +51,10 @@
     padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
   }
   header h1 { flex: 1; font-size: 17px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .spark { color: var(--accent); }
+  .spark { color: var(--accent-text); }
   #count { color: var(--dim); font-size: 15px; font-variant-numeric: tabular-nums; }
 
-  #stage { flex: 1; min-height: 0; position: relative; display: flex; justify-content: center; }
+  #stage { flex: 1; min-height: 0; position: relative; background: var(--stage); display: flex; justify-content: center; }
   /* Videos live in other sites' frames and swallow touches, so swipes are read on this strip and the bars. */
   #stage > #swipe { position: absolute; left: 0; top: 0; bottom: 0; width: 40px; z-index: 3; touch-action: none; }
   #stage > div, #stage > iframe { width: 100%; max-width: 760px; height: 100%; border: 0; }
@@ -51,7 +68,7 @@
 
   footer { background: var(--bar); padding: 12px 16px calc(env(safe-area-inset-bottom) + 12px); }
   .row { display: flex; align-items: center; gap: 14px; }
-  .step { font-size: 26px; color: var(--accent); width: 44px; height: 44px; display: grid; place-items: center; }
+  .step { font-size: 26px; color: var(--accent-text); width: 44px; height: 44px; display: grid; place-items: center; }
   .now { flex: 1; min-width: 0; }
   #title { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #source { color: var(--dim); font-size: 13px; }
@@ -79,8 +96,8 @@
   .promo h3 { font-size: 20px; margin-bottom: 6px; }
   .promo p { color: var(--dim); margin-bottom: 12px; }
   .promo ul { list-style: none; display: grid; gap: 8px; margin-bottom: 14px; }
-  .promo li::before { content: "✦ "; color: var(--accent); }
-  .promo .soon { color: var(--accent); font-weight: 600; margin: 0; }
+  .promo li::before { content: "✦ "; color: var(--accent-text); }
+  .promo .soon { color: var(--accent-text); font-weight: 600; margin: 0; }
   .credit { margin-top: 28px; color: var(--dim); font-size: 13px; text-align: center; }
 </style>
 </head>
@@ -119,7 +136,7 @@
       <h2 id="start-name">Sparks Playlist</h2>
       <p class="sub" id="start-sub"></p>
       <button class="pill" id="play">▶ Play all</button><button class="pill ghost" id="resume" hidden>Continue</button>
-      <p class="sub" id="in-app" hidden style="margin-top:16px">Have Sparks? <a id="open-app" style="color:var(--accent)">Open in the app</a> — every video plays by itself there.</p>
+      <p class="sub" id="in-app" hidden style="margin-top:16px">Have Sparks? <a id="open-app" style="color:var(--accent-text)">Open in the app</a> — every video plays by itself there.</p>
       <ol id="list"></ol>
       <section class="promo">
         <h3><span class="spark">✦</span> Sparks</h3>
