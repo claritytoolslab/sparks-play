@@ -5,6 +5,9 @@
 <meta name="apple-itunes-app" content="app-id=6838764853">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sparks Playlist</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
 <meta name="description" content="Favourite videos, shared from Sparks, playing one after another.">
 <meta name="theme-color" content="#000000">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -52,6 +55,10 @@
   }
   header h1 { flex: 1; font-size: 17px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .spark { color: var(--accent-text); }
+  .logo img { width: 1.15em; height: 1.15em; vertical-align: -0.2em; border-radius: 22.5%; }
+  .mark { display: inline-block; width: .95em; height: .95em; vertical-align: -0.12em; background: var(--accent-text);
+          -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M32,20 h36 a5 5 0 0 1 5,5 v58 l-23,-15 l-23,15 v-58 a5 5 0 0 1 5,-5z' fill='none' stroke='%23000' stroke-width='8' stroke-linejoin='round'/%3E%3Cpath d='M50,28.5 Q52.2,39.8 63.5,42 Q52.2,44.2 50,55.5 Q47.8,44.2 36.5,42 Q47.8,39.8 50,28.5Z'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M32,20 h36 a5 5 0 0 1 5,5 v58 l-23,-15 l-23,15 v-58 a5 5 0 0 1 5,-5z' fill='none' stroke='%23000' stroke-width='8' stroke-linejoin='round'/%3E%3Cpath d='M50,28.5 Q52.2,39.8 63.5,42 Q52.2,44.2 50,55.5 Q47.8,44.2 36.5,42 Q47.8,39.8 50,28.5Z'/%3E%3C/svg%3E") center/contain no-repeat; }
+
   #count { color: var(--dim); font-size: 15px; font-variant-numeric: tabular-nums; }
 
   #stage { flex: 1; min-height: 0; position: relative; background: var(--stage); display: flex; justify-content: center; }
@@ -96,14 +103,14 @@
   .promo h3 { font-size: 20px; margin-bottom: 6px; }
   .promo p { color: var(--dim); margin-bottom: 12px; }
   .promo ul { list-style: none; display: grid; gap: 8px; margin-bottom: 14px; }
-  .promo li::before { content: "✦ "; color: var(--accent-text); }
+  .promo li { list-style: none; } .promo li::before { content: ""; display: inline-block; width: .9em; height: .9em; margin-right: .4em; vertical-align: -0.1em; background: var(--accent-text); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M32,20 h36 a5 5 0 0 1 5,5 v58 l-23,-15 l-23,15 v-58 a5 5 0 0 1 5,-5z' fill='none' stroke='%23000' stroke-width='8' stroke-linejoin='round'/%3E%3Cpath d='M50,28.5 Q52.2,39.8 63.5,42 Q52.2,44.2 50,55.5 Q47.8,44.2 36.5,42 Q47.8,39.8 50,28.5Z'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M32,20 h36 a5 5 0 0 1 5,5 v58 l-23,-15 l-23,15 v-58 a5 5 0 0 1 5,-5z' fill='none' stroke='%23000' stroke-width='8' stroke-linejoin='round'/%3E%3Cpath d='M50,28.5 Q52.2,39.8 63.5,42 Q52.2,44.2 50,55.5 Q47.8,44.2 36.5,42 Q47.8,39.8 50,28.5Z'/%3E%3C/svg%3E") center/contain no-repeat; }
   .promo .soon { color: var(--accent-text); font-weight: 600; margin: 0; }
   .credit { margin-top: 28px; color: var(--dim); font-size: 13px; text-align: center; }
 </style>
 </head>
 <body>
   <header>
-    <h1 id="title-link" role="button" tabindex="0" style="cursor:pointer"><span class="spark">✦</span> <span style="font-weight:400;color:var(--dim)">Playlist:</span> <span id="name">Sparks</span></h1>
+    <h1 id="title-link" role="button" tabindex="0" style="cursor:pointer"><picture class="logo"><source srcset="logo-light.png" media="(prefers-color-scheme: light)"><img src="logo-dark.png" alt=""></picture> <span style="font-weight:400;color:var(--dim)">Playlist:</span> <span id="name">Sparks</span></h1>
     <span id="count"></span>
   </header>
 
@@ -139,7 +146,7 @@
       <p class="sub" id="in-app" hidden style="margin-top:16px">Have Sparks? <a id="open-app" style="color:var(--accent-text)">Open in the app</a> — every video plays by itself there.</p>
       <ol id="list"></ol>
       <section class="promo">
-        <h3><span class="spark">✦</span> Sparks</h3>
+        <h3><picture class="logo"><source srcset="logo-light.png" media="(prefers-color-scheme: light)"><img src="logo-dark.png" alt=""></picture> Sparks</h3>
         <p>Keep what matters.</p>
         <ul>
           <li>Save videos from TikTok, Instagram, YouTube and Facebook in one place</li>
@@ -149,7 +156,7 @@
         </ul>
         <p class="soon">Coming soon to the App Store</p>
       </section>
-      <p class="credit">Shared from Sparks ✦ Videos play from YouTube, TikTok, Instagram and Facebook.</p>
+      <p class="credit">Shared from Sparks · Videos play from YouTube, TikTok, Instagram and Facebook.</p>
     </div>
   </section>
 
