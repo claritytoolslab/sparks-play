@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="apple-itunes-app" content="app-id=6838764853">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sparks Playlist</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+<meta name="description" content="A playlist of all-time best videos, shared with you from Sparks. Tap to watch nonstop in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sparks">
+<meta property="og:title" content="Sparks Playlist">
+<meta property="og:description" content="All-time best videos, shared with you. Tap to watch nonstop.">
+<meta property="og:image" content="https://sparksplaylist.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sparksplaylist.com/og.jpg">
+<meta name="theme-color" content="#FBF7EF">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<style>
+  :root {
+    --bg: #000;
+    --bar: #121214;
+    --card: #1c1c1e;
+    --fg: #fff;
+    --dim: rgba(255, 255, 255, .56);
+    --faint: rgba(255, 255, 255, .12);
+    --accent: #f5b82e;
+    --accent-text: #f5b82e;
+    --stage: #000;
+    color-scheme: light dark;
+  }
+  /* Follow the phone's appearance. Videos keep a dark stage, like Photos and YouTube. */
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f2f2f7;
+      --bar: #fff;
+      --card: #fff;
+      --fg: #1c1c1e;
+      --dim: rgba(60, 60, 67, .68);
+      --faint: rgba(60, 60, 67, .12);
+      --accent-text: #a16207;
+    }
+    header { background: #fff; border-bottom: 1px solid var(--faint); }
+    footer { border-top: 1px solid var(--faint); }
+    #list, .promo { box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--fg); }
+  body {
+    font: 16px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex; flex-direction: column; height: 100dvh; overflow: hidden;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  button:disabled { opacity: .3; cursor: default; }
+  [hidden] { display: none !important; }
+
+  header {
+    display: flex; align-items: center; gap: 12px;
+    padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
+  }
+  header h1 { flex: 1; font-size: 17px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .spark { color: var(--accent-text); }
+  .logo img { width: 1.15em; height: 1.15em; vertical-align: -0.2em; border-radius: 22.5%; }
+  .mark { display: inline-block; width: .95em; height: .95em; vertical-align: -0.12em; background: var(--accent-text);
+          -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M32,20 h36 a5 5 0 0 1 5,5 v58 l-23,-15 l-23,15 v-58 a5 5 0 0 1 5,-5z' fill='none' stroke='%23000' stroke-width='8' stroke-linejoin='round'/%3E%3Cpath d='M50,28.5 Q52.2,39.8 63.5,42 Q52.2,44.2 50,55.5 Q47.8,44.2 36.5,42 Q47.8,39.8 50,28.5Z'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M32,20 h36 a5 5 0 0 1 5,5 v58 l-23,-15 l-23,15 v-58 a5 5 0 0 1 5,-5z' fill='none' stroke='%23000' stroke-width='8' stroke-linejoin='round'/%3E%3Cpath d='M50,28.5 Q52.2,39.8 63.5,42 Q52.2,44.2 50,55.5 Q47.8,44.2 36.5,42 Q47.8,39.8 50,28.5Z'/%3E%3C/svg%3E") center/contain no-repeat; }
+
+  #count { color: var(--dim); font-size: 15px; font-variant-numeric: tabular-nums; }
+
+  #stage { flex: 1; min-height: 0; position: relative; background: var(--stage); display: flex; justify-content: center; }
+  /* Videos live in other sites' frames and swallow touches, so swipes are read on this strip and the bars. */
+  #stage > #swipe { position: absolute; left: 0; top: 0; bottom: 0; width: 40px; z-index: 3; touch-action: none; }
+  #stage > div, #stage > iframe { width: 100%; max-width: 760px; height: 100%; border: 0; }
+  #yt-wrap iframe { width: 100%; height: 100%; border: 0; }
+  #notice {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; padding: 32px; text-align: center; background: var(--bg);
+  }
+  #notice h2 { font-size: 19px; }
+  #notice p { color: var(--dim); }
+
+  footer { background: var(--bar); padding: 12px 16px calc(env(safe-area-inset-bottom) + 12px); }
+  .row { display: flex; align-items: center; gap: 14px; }
+  .step { font-size: 26px; color: var(--accent-text); width: 44px; height: 44px; display: grid; place-items: center; }
+  .now { flex: 1; min-width: 0; }
+  #title { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #source { color: var(--dim); font-size: 13px; }
+  #timer { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; color: var(--dim); }
+  #timer-text { flex: 1; font-variant-numeric: tabular-nums; }
+  .chip { padding: 6px 12px; border-radius: 99px; background: var(--faint); color: var(--fg); font-size: 13px; }
+
+  .pill {
+    display: inline-block; padding: 14px 28px; border-radius: 99px; background: var(--accent); color: #000;
+    font-weight: 700; font-size: 17px; text-decoration: none;
+  }
+
+  #start { position: fixed; inset: 0; background: var(--bg); overflow-y: auto; z-index: 5; }
+  .start-inner { max-width: 560px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 48px) 16px 48px; }
+  .start-inner h2 { font-size: 30px; line-height: 1.15; margin-bottom: 6px; overflow-wrap: anywhere; }
+  .start-inner .sub { color: var(--dim); margin-bottom: 24px; }
+  #list { list-style: none; margin-top: 32px; border-radius: 14px; background: var(--card); overflow: hidden; }
+  #list button { width: 100%; display: flex; gap: 12px; align-items: baseline; padding: 13px 16px; text-align: left; }
+  #list li + li button { border-top: 1px solid var(--faint); }
+  #list .n { color: var(--dim); font-variant-numeric: tabular-nums; min-width: 1.6em; }
+  #list .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #list .s { color: var(--dim); font-size: 13px; }
+  .pill.ghost { background: var(--faint); color: var(--fg); margin-left: 8px; }
+  .promo { margin-top: 32px; padding: 20px; border-radius: 14px; background: var(--card); }
+  .promo h3 { font-size: 20px; margin-bottom: 6px; }
+  .promo p { color: var(--dim); margin-bottom: 12px; }
+  .promo ul { list-style: none; display: grid; gap: 8px; margin-bottom: 14px; }
+  .promo li { list-style: none; } .promo li::before { content: ""; display: inline-block; width: .9em; height: .9em; margin-right: .4em; vertical-align: -0.1em; background: var(--accent-text); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M32,20 h36 a5 5 0 0 1 5,5 v58 l-23,-15 l-23,15 v-58 a5 5 0 0 1 5,-5z' fill='none' stroke='%23000' stroke-width='8' stroke-linejoin='round'/%3E%3Cpath d='M50,28.5 Q52.2,39.8 63.5,42 Q52.2,44.2 50,55.5 Q47.8,44.2 36.5,42 Q47.8,39.8 50,28.5Z'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M32,20 h36 a5 5 0 0 1 5,5 v58 l-23,-15 l-23,15 v-58 a5 5 0 0 1 5,-5z' fill='none' stroke='%23000' stroke-width='8' stroke-linejoin='round'/%3E%3Cpath d='M50,28.5 Q52.2,39.8 63.5,42 Q52.2,44.2 50,55.5 Q47.8,44.2 36.5,42 Q47.8,39.8 50,28.5Z'/%3E%3C/svg%3E") center/contain no-repeat; }
+  .promo .soon { color: var(--accent-text); font-weight: 600; margin: 0; }
+  .credit { margin-top: 28px; color: var(--dim); font-size: 13px; text-align: center; }
+</style>
+</head>
+<body>
+  <header>
+    <h1 id="title-link" role="button" tabindex="0" style="cursor:pointer"><picture class="logo"><source srcset="/logo-light.png" media="(prefers-color-scheme: light)"><img src="/logo-dark.png" alt=""></picture> <span style="font-weight:400;color:var(--dim)">Playlist:</span> <span id="name">Sparks</span></h1>
+    <span id="count"></span>
+  </header>
+
+  <main id="stage">
+    <div id="yt-wrap" hidden><div id="yt"></div></div>
+    <iframe id="frame" hidden sandbox="allow-scripts allow-same-origin allow-presentation" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+    <div id="notice" hidden></div>
+    <div id="swipe"></div>
+  </main>
+
+  <footer>
+    <div class="row">
+      <button class="step" id="prev" aria-label="Previous">⏮</button>
+      <div class="now">
+        <div id="title"></div>
+        <div id="source"></div>
+      </div>
+      <button class="step" id="next" aria-label="Next">⏭</button>
+    </div>
+    <div id="timer" hidden>
+      <span id="timer-text"></span>
+      <button class="chip" id="alt" hidden>Not loading?</button>
+      <button class="chip" id="more">+30 s</button>
+      <button class="chip" id="stay">Stay</button>
+    </div>
+  </footer>
+
+  <section id="start">
+    <div class="start-inner">
+      <h2 id="start-name">Sparks Playlist</h2>
+      <p class="sub" id="start-sub"></p>
+      <button class="pill" id="play">▶ Play all</button><button class="pill ghost" id="resume" hidden>Continue</button>
+      <p class="sub" id="in-app" hidden style="margin-top:16px">Have Sparks? <a id="open-app" style="color:var(--accent-text)">Open in the app</a> — every video plays by itself there.</p>
+      <ol id="list"></ol>
+      <section class="promo">
+        <h3><picture class="logo"><source srcset="/logo-light.png" media="(prefers-color-scheme: light)"><img src="/logo-dark.png" alt=""></picture> Sparks</h3>
+        <p>Keep what matters.</p>
+        <ul>
+          <li>Save videos from TikTok, Instagram, YouTube and Facebook in one place</li>
+          <li>Rate them and find your best in a second</li>
+          <li>Play them one after another, in one stream</li>
+          <li>Make your own playlists and share them with friends</li>
+        </ul>
+        <p class="soon"><a href="/go/site-player" style="color:inherit">Get Sparks on the App Store &rarr;</a></p>
+      </section>
+      <p class="credit">Shared from Sparks · Videos play from YouTube, TikTok, Instagram and Facebook.</p>
+    </div>
+  </section>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var LABELS = { youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram', facebook: 'Facebook' };
+  // Instagram and Facebook embeds never say when a video ends, so they move on after a while.
+  var GUESS_SECONDS = { tiktok: 90, instagram: 60, facebook: 60 };
+
+  var items = [], index = -1, current = null;
+  var ytPlayer = null, ytApi = null;
+  var deadline = 0, ticker = null, staying = false;
+
+  // The playlist is packed into the link's #fragment (raw DEFLATE + base64url),
+  // which browsers never send to a server.
+  function decode(hash) {
+    // A length of 4n+1 can't be base64: the messaging app cut the link short.
+    if (hash.length % 4 === 1) return Promise.reject(new Error('cut'));
+    var b64 = hash.replace(/-/g, '+').replace(/_/g, '/');
+    b64 += '='.repeat((4 - b64.length % 4) % 4);
+    var bytes;
+    try { bytes = Uint8Array.from(atob(b64), function (c) { return c.charCodeAt(0); }); }
+    catch (e) { return Promise.reject(e); }
+    var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Response(stream).text().then(JSON.parse);
+  }
+
+  function embed(raw) {
+    var url, m;
+    try { url = new URL(raw); } catch (e) { return null; }
+    var host = url.hostname.replace(/^(www|m)\./, '');
+    if (host === 'youtu.be') return { kind: 'youtube', id: url.pathname.split('/')[1] };
+    if (/(^|\.)youtube\.com$/.test(host)) {
+      var id = url.searchParams.get('v') || (url.pathname.match(/\/(?:shorts|embed|live)\/([\w-]{6,})/) || [])[1];
+      if (id) return { kind: 'youtube', id: id };
+    }
+    if (/(^|\.)tiktok\.com$/.test(host) && (m = raw.match(/\/video\/(\d+)/))) {
+      return { kind: 'tiktok', id: m[1], src: 'https://www.tiktok.com/player/v1/' + m[1] + '?autoplay=0&loop=0&rel=0&music_info=0&description=1' };
+    }
+    if (/(^|\.)instagram\.com$/.test(host) && (m = url.pathname.match(/\/(reels?|p|tv)\/([\w-]+)/))) {
+      return { kind: 'instagram', src: 'https://www.instagram.com/' + (m[1] === 'p' ? 'p' : 'reel') + '/' + m[2] + '/embed/' };
+    }
+    if (/(^|\.)facebook\.com$/.test(host) || host === 'fb.watch') {
+      var fb = decodeURIComponent(raw).match(/(?:\/reel\/|\/videos\/|[?&]v=)(\d+)/);
+      var href = fb ? 'https://www.facebook.com/reel/' + fb[1] : raw;
+      return { kind: 'facebook', id: fb && fb[1], raw: raw, src: 'https://www.facebook.com/plugins/video.php?show_text=false&autoplay=false&href=' + encodeURIComponent(href) };
+    }
+    return null;
+  }
+
+  function hostOf(raw) { try { return new URL(raw).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+
+  function loadYouTube() {
+    if (!ytApi) ytApi = new Promise(function (resolve) {
+      window.onYouTubeIframeAPIReady = resolve;
+      var s = document.createElement('script');
+      s.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(s);
+    });
+    return ytApi;
+  }
+
+  function freshFrame() {
+    var old = $('frame'), frame = old.cloneNode(false);
+    frame.removeAttribute('src');
+    old.replaceWith(frame);
+    return frame;
+  }
+
+  function notice(title, text, action) {
+    var box = $('notice');
+    box.innerHTML = '';
+    var h = document.createElement('h2'); h.textContent = title; box.appendChild(h);
+    if (text) { var p = document.createElement('p'); p.textContent = text; box.appendChild(p); }
+    if (action) box.appendChild(action);
+    box.hidden = false;
+  }
+
+  function show(i) {
+    if (i < 0 || i >= items.length) return;
+    index = i;
+    var item = items[i], e = embed(item.u);
+    current = e;
+    stopTimer();
+    $('count').textContent = (i + 1) + ' / ' + items.length;
+    $('title').textContent = item.t || item.u;
+    $('source').textContent = e ? LABELS[e.kind] : hostOf(item.u);
+    $('prev').disabled = i === 0;
+    $('next').disabled = i === items.length - 1;
+    $('notice').hidden = true;
+    freshFrame().hidden = true;
+    if (ytPlayer && (!e || e.kind !== 'youtube')) ytPlayer.pauseVideo();
+    $('yt-wrap').hidden = !e || e.kind !== 'youtube';
+
+    if (!e) {
+      var open = document.createElement('a');
+      open.className = 'pill'; open.href = item.u; open.target = '_blank'; open.rel = 'noopener';
+      open.textContent = 'Open link';
+      notice(item.t || 'This link', "It can't play here.", open);
+      startTimer(8);
+      return;
+    }
+    if (e.kind === 'youtube') { playYouTube(e.id, i); return; }
+
+    $('alt').hidden = e.kind !== 'tiktok' && e.kind !== 'facebook';
+    altStep = 0;
+    var frame = $('frame');
+    frame.src = e.src;
+    frame.hidden = false;
+    waitForTap();
+  }
+
+  // Every video waits for the viewer's own tap on ▶: a tap inside the video
+  // starts it with sound at once, so nothing has to be tapped twice.
+  function waitForTap() {
+    waitingForTap = true;
+    $('timer').hidden = false;
+    $('timer-text').textContent = 'Tap ▶ in the video to start';
+    $('more').hidden = true;
+    $('stay').hidden = true;
+  }
+
+  // One YouTube player is reused, so sound keeps working after the first tap.
+  function playYouTube(id, i) {
+    loadYouTube().then(function () {
+      if (index !== i) return;
+      if (ytPlayer) { ytPlayer.cueVideoById(id); waitForTap(); return; }
+      // Sandboxed, so the player's logo and title can't open the YouTube app.
+      var el = document.createElement('iframe');
+      el.id = 'yt';
+      el.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
+      el.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+      el.setAttribute('allowfullscreen', '');
+      el.src = 'https://www.youtube.com/embed/' + encodeURIComponent(id) + '?enablejsapi=1&autoplay=0&playsinline=1&rel=0&origin=' + encodeURIComponent(location.origin);
+      $('yt').replaceWith(el);
+      ytPlayer = new YT.Player(el, {
+        events: {
+          onReady: function () { if (current && current.kind === 'youtube') waitForTap(); },
+          onStateChange: function (ev) {
+            if (!current || current.kind !== 'youtube') return;
+            if (ev.data === YT.PlayerState.PLAYING) { waitingForTap = false; $('timer').hidden = true; }
+            if (ev.data === YT.PlayerState.ENDED) next();
+          },
+          onError: function () {
+            if (!current || current.kind !== 'youtube') return;
+            notice("This video can't play here", 'Its owner only allows it on YouTube.');
+            startTimer(4);
+          }
+        }
+      });
+    });
+  }
+
+  // TikTok's player reports how long the video is and when it ends. The page never
+  // touches its sound or play state: the viewer taps the video's own play button.
+  window.addEventListener('message', function (ev) {
+    if (!current || current.kind !== 'tiktok' || !/tiktok\.com$/.test(hostOf(ev.origin))) return;
+    var d = ev.data;
+    if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { return; } }
+    if (!d || typeof d !== 'object') return;
+    if (d.type === 'onStateChange' && d.value === 0) next();
+    if (d.type === 'onCurrentTime' && d.value && d.value.duration > 0 && !staying && !waitingForTap) {
+      deadline = Date.now() + (d.value.duration - d.value.currentTime + 1) * 1000;
+    }
+  });
+
+  // iPhone and iPad block these embeds from starting on their own; Android lets most of them.
+  var touchScreen = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var waitingForTap = false;
+  // Tapping inside the video's frame moves focus away from this page.
+  window.addEventListener('blur', function () {
+    setTimeout(function () {
+      if (!waitingForTap || document.activeElement !== $('frame')) return;
+      waitingForTap = false;
+      startTimer(GUESS_SECONDS[current.kind]);
+    }, 0);
+  });
+
+  function startTimer(seconds) {
+    staying = false;
+    deadline = Date.now() + seconds * 1000;
+    $('stay').hidden = false;
+    $('more').hidden = false;
+    $('timer').hidden = false;
+    ticker = setInterval(tick, 500);
+    tick();
+  }
+
+  function stopTimer() {
+    waitingForTap = false;
+    clearInterval(ticker);
+    ticker = null;
+    $('timer').hidden = true;
+  }
+
+  function tick() {
+    if (staying) return;
+    var left = Math.ceil((deadline - Date.now()) / 1000);
+    if (left <= 0) { next(); return; }
+    var m = Math.floor(left / 60), s = left % 60;
+    $('timer-text').textContent = (index < items.length - 1 ? 'Next in ' : 'Ends in ') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function next() {
+    if (index < items.length - 1) { show(index + 1); return; }
+    stopTimer();
+    if (ytPlayer) ytPlayer.pauseVideo();
+    freshFrame().hidden = true;
+    $('yt-wrap').hidden = true;
+    current = null;
+    var again = document.createElement('button');
+    again.className = 'pill'; again.textContent = '↺ Play again';
+    again.onclick = function () { show(0); };
+    notice("That's the whole playlist", items.length + ' videos');
+    $('notice').appendChild(again);
+  }
+
+  function begin(i) {
+    $('start').hidden = true;
+    show(i);
+  }
+
+  $('prev').onclick = function () { show(index - 1); };
+  $('next').onclick = function () { show(index + 1); };
+  // TikTok's newer player is sometimes refused ("Access Denied"); its older embed often still works.
+  var altStep = 0;
+  $('alt').onclick = function () {
+    if (!current) return;
+    if (current.kind === 'facebook') {
+      // Many reels refuse to play outside Facebook (the owner turned embedding off).
+      if (altStep === 0 && current.id) {
+        altStep = 1;
+        $('frame').src = 'https://www.facebook.com/plugins/video.php?show_text=false&autoplay=false&href='
+          + encodeURIComponent('https://www.facebook.com/watch/?v=' + current.id);
+        return;
+      }
+      var open = document.createElement('a');
+      open.className = 'pill'; open.href = current.raw; open.target = '_blank'; open.rel = 'noopener';
+      open.textContent = 'Watch on Facebook';
+      $('frame').hidden = true;
+      notice(items[index].t || 'This video', 'Facebook only lets this one play on Facebook.', open);
+      $('alt').hidden = true;
+      return;
+    }
+    if (current.kind !== 'tiktok') return;
+    var frame = $('frame');
+    frame.onload = null;
+    frame.src = 'https://www.tiktok.com/embed/v2/' + current.id + '?autoplay=0';
+    $('alt').hidden = true;
+  };
+  $('more').onclick = function () { deadline += 30000; tick(); };
+  $('stay').onclick = function () {
+    staying = true;
+    $('timer-text').textContent = 'Staying on this video';
+    $('stay').hidden = true;
+    $('more').hidden = true;
+  };
+  $('play').onclick = function () { begin(0); };
+
+  // Swipe right from the left side to come back to this start page (it pauses the video).
+  function showStart() {
+    if (!$('start').hidden) return;
+    stopTimer();
+    if (current && current.kind === 'youtube' && ytPlayer) ytPlayer.pauseVideo();
+    else freshFrame().hidden = true;
+    $('resume').hidden = index < 0;
+    $('start').hidden = false;
+    $('start').scrollTop = 0;
+  }
+  $('title-link').onclick = showStart;
+  $('title-link').onkeydown = function (e) { if (e.key === 'Enter') showStart(); };
+  $('resume').onclick = function () {
+    if (current && current.kind === 'youtube' && ytPlayer) { $('start').hidden = true; ytPlayer.playVideo(); }
+    else begin(index);
+  };
+
+  // Swipe up for the next video, down for the previous one, like in the apps.
+  function swipeable(el) {
+    var x0 = 0, y0 = null;
+    el.addEventListener('touchstart', function (e) { var t = e.changedTouches[0]; x0 = t.clientX; y0 = t.clientY; }, { passive: true });
+    el.addEventListener('touchend', function (e) {
+      if (y0 === null || !$('start').hidden) return;
+      var t = e.changedTouches[0], dy = t.clientY - y0, dx = t.clientX - x0;
+      y0 = null;
+      if (dx > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) { showStart(); return; }
+      if (Math.abs(dy) < 50 || Math.abs(dy) < Math.abs(dx) * 1.5) return;
+      if (dy < 0) next(); else show(index - 1);
+    }, { passive: true });
+  }
+  [$('swipe'), document.querySelector('footer'), document.querySelector('header')].forEach(swipeable);
+  document.addEventListener('keydown', function (e) {
+    if ($('start').hidden && e.key === 'ArrowRight') show(index + 1);
+    if ($('start').hidden && e.key === 'ArrowLeft') show(index - 1);
+  });
+
+  function fail(message) {
+    $('start-name').textContent = 'Playlist not found';
+    $('start-sub').textContent = message;
+    $('play').hidden = true;
+  }
+
+  var hash = location.hash.slice(1) || new URLSearchParams(location.search).get('p') || '';
+  if (!hash) { fail('This link has no videos in it. Ask for the link again.'); return; }
+  if (typeof DecompressionStream === 'undefined') { fail('Your browser is too old to open this playlist. Try the latest Safari or Chrome.'); return; }
+
+  decode(hash).then(function (data) {
+    // Version 3 packs each video as "<kind><id>"; version 2 as ["<kind><id>", "title"]; version 1 as {u, t}.
+    var BASES = {
+      t: 'https://www.tiktok.com/@/video/', y: 'https://www.youtube.com/watch?v=',
+      i: 'https://www.instagram.com/reel/', p: 'https://www.instagram.com/p/', f: 'https://www.facebook.com/reel/'
+    };
+    items = (data.i || []).map(function (x) {
+      if (typeof x === 'string') x = [x];
+      else if (!Array.isArray(x)) return { u: x.u, t: x.t };
+      var kind = (x[0] || '').charAt(0), id = (x[0] || '').slice(1);
+      return { u: BASES[kind] ? BASES[kind] + id + (kind === 'i' || kind === 'p' ? '/' : '') : id, t: x[1] };
+    }).filter(function (x) { return x.u; });
+    if (!items.length) { fail('This playlist is empty.'); return; }
+    var name = data.n || 'Sparks Playlist';
+    document.title = name + ' · Sparks';
+    $('name').textContent = name;
+    $('start-name').textContent = name;
+    $('start-sub').textContent = items.length + (items.length === 1 ? ' video' : ' videos') + ', one after another.';
+    var list = $('list');
+    items.forEach(function (item, i) {
+      var e = embed(item.u);
+      var li = document.createElement('li'), b = document.createElement('button');
+      b.innerHTML = '<span class="n"></span><span class="t"></span><span class="s"></span>';
+      b.children[0].textContent = i + 1;
+      b.children[1].textContent = item.t || (e ? LABELS[e.kind] + ' video ' + (i + 1) : item.u);
+      b.children[2].textContent = e ? LABELS[e.kind] : hostOf(item.u);
+      if (!item.t) lookUpTitle(item, b.children[1]);
+      b.onclick = function () { begin(i); };
+      li.appendChild(b);
+      list.appendChild(li);
+    });
+    function lookUpTitle(item, el) {
+      // Titles aren't in short links; ask the service. Silently keeps the placeholder if it refuses.
+      var e = embed(item.u), api = null;
+      if (e && e.kind === 'tiktok') api = 'https://www.tiktok.com/oembed?url=' + encodeURIComponent(item.u);
+      else if (e && e.kind === 'youtube') api = 'https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(item.u);
+      if (!api) return;
+      fetch(api).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        var t = j && (j.title || j.author_name);
+        if (!t) return;
+        item.t = String(t).slice(0, 80);
+        el.textContent = item.t;
+      }).catch(function () {});
+    }
+    if (touchScreen) {
+      $('open-app').href = 'sparks://play#' + hash;
+      $('in-app').hidden = false;
+    }
+    if (items.some(function (x) { var e = embed(x.u); return e && e.kind === 'youtube'; })) loadYouTube();
+  }).catch(function () { fail('This link got cut short on the way. Ask for the link again.'); });
+})();
+</script>
+</body>
+</html>
