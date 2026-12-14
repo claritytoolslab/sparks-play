@@ -439,6 +439,18 @@ PAGES = {
 }
 
 
+# Real playlists shared from the app, shown as "Watch a sample playlist" on each page.
+SAMPLES = {
+    "courage": "/play/?v=4&p=lZLRatswFIZfReg6TWRbli3DGImzMIe2G13WxEtKUWLZFkmkTpLjeqXQ1xjseg_WJ5kCKYOywaYrwfnP_3_ncB6ggMlyCW1EKMWUIoSoF9OYIERgD16cjTizBt70llCM-aYT57w7Z8iVZmwtbM3A-FQsL7PrYTj1v2BXTIXke2bFBqSNNSCTxrJKs70whr2YLVJ2Nryf5rdHfa2FAXOx2wm2N0r-ocMRkpBEAQ4cmu8e8Y4YF0IWh519kYSIRoGHSESDCIckJidJyow9BX--ldvx1fZ6vPjXYIyxs_MIptgniBL6ejVNbe2dSVaD1cDUTPN-pVS146uBnnjVt3f1uiX516sqCpVrnCpdMAk-csu1S0zA89OPWaMlGGrVyKIH0poZDmY1P8VHyHeTBzhyG_BwHMS-c8lK0KkGFMLsxJYDIZ3Nd_P89BPY2k10EAVXwH1KpcFrxrZt-yXb8LVS2_5G7U_UDnc18Mhk-r6YN14-WQ3e7sWa31tRvGnbRVbqYy4YfwDZDAwv8_kw__QbMSaB5-4HUw_FURg76UgzIYWsmrv_AqB1N4pDsc3_kl-4uSxgsmtZ59Z_04MSJjBVjWYVd4oDTPzHXw",
+    "motivation": "/play/?v=4&p=NY9dS8MwGEb_Sniv65KubZoUZFRkWPHjwkEtSy-yNl2DWyJptijif7dOvH_OOTxfcIZiGYGGYrsFn1O-pDlhScZJHrOMJylE8KAHhZw6S9dPSHZeW4OM9Ugbrw4HvVemU9BGfzxPOSeE8JhxRgmhM_94daOkny6T0-j9-1QILHAIYTHITu2sfVt09ijwNEqnBHYCx3R9f9fXp7hZC7w66p368Lq_DuG1GtysrNDtM6o2qHxq6rJ5-a9TlqQ04QlPs5jnLPut16P0aPaiT3tCQWqvzR4N1q2gbSMwUEB5uQTfPw",
+}
+
+
+def sample_button(slug):
+    url = SAMPLES.get(slug)
+    return f'<a class="btn" href="{url}" rel="nofollow">▶ Watch a sample playlist</a>' if url else ""
+
+
 def playlist_page(slug):
     p = PAGES[slug]
     name = slug.capitalize()
@@ -454,6 +466,7 @@ def playlist_page(slug):
         <p class="lede">{p["lede"]}</p>
         <div class="hero-cta">
           {badge(f"site-{slug}-hero", lazy=False)}
+          {sample_button(slug)}
         </div>
         <p class="hero-note">Free on iPhone and iPad. Save from TikTok, Instagram, YouTube and Facebook.</p>
       </div>
